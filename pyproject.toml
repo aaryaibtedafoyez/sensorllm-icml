@@ -1,0 +1,33 @@
+[project]
+name = "sensorllm-icml"
+version = "0.1.0"
+description = "ICML-grade experimental suite and SensorLLM++ extension for SensorLLM (arXiv:2410.10624)"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2.0",
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "scikit-learn>=1.4.0",
+    "pyyaml>=6.0.1",
+    "matplotlib>=3.8.0",
+    "pandas>=2.1.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "transformers>=4.44.0",
+    "peft>=0.12.0",
+    "accelerate>=0.34.0",
+    "bitsandbytes>=0.43.0",
+    "chronos-forecasting>=1.3.0",
+    "datasets>=2.20.0",
+    "wandb>=0.17.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

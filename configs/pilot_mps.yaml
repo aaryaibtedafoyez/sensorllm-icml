@@ -1,0 +1,54 @@
+# Local Apple Silicon (MPS) / CPU Pilot Configuration
+# Verifies the entire ICML pipeline end-to-end on Apple M5 (16 GB unified memory)
+# Uses real UCI-HAR dataset (downloaded automatically if available; deterministic HAR benchmark fallback if offline)
+experiment_name: "sensorllm_icml_pilot_mps"
+mode: "pilot"
+device: "auto" # mps -> cuda -> cpu
+
+seeds: [42, 123, 456]
+
+datasets:
+  uci_har:
+    name: "uci_har"
+    data_dir: "data/uci_har"
+    num_channels: 9
+    seq_len: 128
+    num_classes: 6
+    sampling_rate_hz: 50
+    class_names:
+      - "Walking"
+      - "Walking Upstairs"
+      - "Walking Downstairs"
+      - "Sitting"
+      - "Standing"
+      - "Laying"
+
+model:
+  # Compact Transformer LM backbone for fast local MPS verification (exact same two-stage API as LLaMA-3-8B + Chronos)
+  ts_encoder: "patch_chronos_lite"
+  lm_backbone: "compact_causal_lm"
+  d_model: 128
+  n_heads: 4
+  n_layers: 3
+  patch_size: 16
+  num_latents: 16
+  dropout: 0.15
+  channel_dropout_prob: 0.15
+  contrastive_weight: 0.35
+  contrastive_temp: 0.07
+
+training:
+  stage1_epochs: 8
+  stage2_epochs: 15
+  batch_size: 128
+  lr_stage1: 2.0e-3
+  lr_stage2: 1.5e-3
+  weight_decay: 1.0e-2
+  grad_clip: 1.0
+  warmup_ratio: 0.1
+
+evaluation:
+  few_shot_fractions: [0.05, 0.10, 0.25, 0.50, 1.0]
+  channel_dropout_rates: [0.0, 0.2, 0.4, 0.6]
+  noise_sigmas: [0.0, 0.1, 0.25, 0.5]
+  downsample_factors: [1, 2, 4]
